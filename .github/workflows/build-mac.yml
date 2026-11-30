@@ -1,0 +1,59 @@
+name: Build Mac DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer les dépendances et compiler le site
+        run: |
+          npm install
+          npm run build || echo "Pas de script build, utilisation directe"
+
+      - name: Préparer Electron Builder
+        run: |
+          mkdir -p electron-app
+          if [ -d "dist" ]; then cp -r dist/* electron-app/; elif [ -d "build" ]; then cp -r build/* electron-app/; else cp -r * electron-app/ 2>/dev/null || true; fi
+          cat << 'EOF' > electron-app/main.js
+          const { app, BrowserWindow } = require('electron');
+          app.whenReady().then(() => {
+            const win = new BrowserWindow({ width: 1200, height: 800, autoHideMenuBar: true });
+            win.loadFile('index.html');
+          });
+          app.on('window-all-closed', () => app.quit());
+          EOF
+          cat << 'EOF' > electron-app/package.json
+          {
+            "name": "mon-jeu-ia",
+            "version": "1.0.0",
+            "main": "main.js",
+            "build": {
+              "appId": "com.ia.monjeu",
+              "mac": { "target": "dmg" }
+            }
+          }
+          EOF
+
+      - name: Générer le fichier .dmg
+        working-directory: electron-app
+        run: |
+          npm install electron electron-builder --save-dev
+          npx electron-builder --mac dmg
+
+      - name: Mettre le .dmg à disposition
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonJeu-Mac-DMG
+          path: electron-app/dist/*.dmg
