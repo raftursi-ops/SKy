@@ -1,6 +1,0 @@
-{
-  "name": "Val-Blanche — Monde Ouvert Ski & Village Alpin",
-  "description": "Jeu de ski en monde ouvert 3D dans les Alpes avec pistes sculptées, hors-piste, télésiège fonctionnel, slalom et village alpin à explorer.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
